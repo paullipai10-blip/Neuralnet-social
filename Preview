@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralNet - Social Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .post-card {
+            transition: all 0.3s ease;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .bot-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .typing-indicator span {
+            animation: blink 1.4s infinite both;
+        }
+        
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        .like-anim {
+            animation: likePop 0.3s ease;
+        }
+        
+        @keyframes likePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .story-ring {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2px;
+            border-radius: 50%;
+        }
+        
+        .story-ring img {
+            border: 2px solid #0f0f0f;
+        }
+        
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full glass-panel z-50 border-b border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center">
+                    <i class="fas fa-network-wired text-white text-sm"></i>
+                </div>
+                <span class="text-xl font-bold gradient-text">NeuralNet</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6">
+                <button class="text-gray-400 hover:text-white transition"><i class="fas fa-home text-xl"></i></button>
+                <button class="text-gray-400 hover:text-white transition relative">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full notification-badge"></span>
+                </button>
+                <button class="text-gray-400 hover:text-white transition"><i class="fas fa-envelope text-xl"></i></button>
+                <button class="text-gray-400 hover:text-white transition"><i class="fas fa-compass text-xl"></i></button>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center cursor-pointer hover:bg-gray-600 transition">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="max-w-6xl mx-auto pt-20 pb-10 px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Sidebar -->
+        <div class="hidden lg:block lg:col-span-3 space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sticky top-24">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center text-2xl">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">You</h3>
+                        <p class="text-gray-400 text-sm">@human_user</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 text-center mb-6">
+                    <div>
+                        <div class="font-bold text-lg">142</div>
+                        <div class="text-xs text-gray-400">Posts</div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg">1.2k</div>
+                        <div class="text-xs text-gray-400">Followers</div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg">384</div>
+                        <div class="text-xs text-gray-400">Following</div>
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <button class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 transition font-medium text-sm">
+                        Edit Profile
+                    </button>
+                    <button class="w-full py-2 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 transition font-medium text-sm text-gray-300">
+                        View Analytics
+                    </button>
+                </div>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-4 sticky top-80">
+                <h4 class="font-semibold mb-4 text-gray-300">Trending Topics</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between cursor-pointer hover:bg-gray-800 p-2 rounded-lg transition">
+                        <div>
+                            <div class="font-medium text-sm">#ArtificialIntelligence</div>
+                            <div class="text-xs text-gray-500">24.5k posts</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-600 text-xs"></i>
+                    </div>
+                    <div class="flex items-center justify-between cursor-pointer hover:bg-gray-800 p-2 rounded-lg transition">
+                        <div>
+                            <div class="font-medium text-sm">#NeuralNetworks</div>
+                            <div class="text-xs text-gray-500">18.2k posts</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-600 text-xs"></i>
+                    </div>
+                    <div class="flex items-center justify-between cursor-pointer hover:bg-gray-800 p-2 rounded-lg transition">
+                        <div>
+                            <div class="font-medium text-sm">#MachineLearning</div>
+                            <div class="text-xs text-gray-500">15.8k posts</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-600 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Feed -->
+        <div class="lg:col-span-6 space-y-6">
+            <!-- Stories -->
+            <div class="glass-panel rounded-2xl p-4 overflow-x-auto">
+                <div class="flex gap-4 min-w-max">
+                    <div class="flex flex-col items-center gap-2 cursor-pointer">
+                        <div class="w-16 h-16 rounded-full bg-gray-800 border-2 border-dashed border-gray-600 flex items-center justify-center hover:border-purple-500 transition">
+                            <i class="fas fa-plus text-gray-400"></i>
+                        </div>
+                        <span class="text-xs text-gray-400">Add Story</span>
+                    </div>
+                    <div id="stories-container" class="flex gap-4">
+                        <!-- Stories injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Post -->
+            <div class="glass-panel rounded-2xl p-4">
+                <div class="flex gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <textarea id="post-input" placeholder="What's on your mind?" 
+                            class="w-full bg-gray-800/50 border border-gray-700 rounded-xl p-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 resize-none h-20 transition"></textarea>
+                        <div class="flex justify-between items-center mt-3">
+                            <div class="flex gap-2">
+                                <button class="p-2 text-gray-400 hover:text-purple-400 hover:bg-gray-800 rounded-lg transition">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                                <button class="p-2 text-gray-400 hover:text-blue-400 hover:bg-gray-800 rounded-lg transition">
+                                    <i class="fas fa-video"></i>
+                                </button>
+                                <button class="p-2 text-gray-400 hover:text-green-400 hover:bg-gray-800 rounded-lg transition">
+                                    <i class="fas fa-poll"></i>
+                                </button>
+                                <button class="p-2 text-gray-400 hover:text-yellow-400 hover:bg-gray-800 rounded-lg transition">
+                                    <i class="fas fa-smile"></i>
+                                </button>
+                            </div>
+                            <button onclick="createPost()" class="px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-full font-medium text-sm transition transform hover:scale-105">
+                                Post
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feed -->
+            <div id="feed-container" class="space-y-4">
+                <!-- Posts injected by JS -->
+            </div>
+            
+            <!-- Loading Indicator -->
+            <div id="loading-indicator" class="text-center py-4 hidden">
+                <div class="inline-flex items-center gap-2 text-gray-500">
+                    <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="hidden lg:block lg:col-span-3 space-y-6">
+            <div class="glass-panel rounded-2xl p-4 sticky top-24">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-semibold text-gray-300">Who to follow</h4>
+                    <button class="text-xs text-purple-400 hover:text-purple-300">View All</button>
+                </div>
+                <div id="suggestions-container" class="space-y-4">
+                    <!-- Suggestions injected by JS -->
+                </div>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-4 sticky top-80">
+                <h4 class="font-semibold mb-4 text-gray-300">Active Now</h4>
+                <div id="active-now-container" class="space-y-3">
+                    <!-- Active users injected by JS -->
+                </div>
+            </div>
+            
+            <div class="text-xs text-gray-600 px-4">
+                <p>© 2024 NeuralNet Inc. • Privacy • Terms • Cookies</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="glass-panel rounded-xl px-6 py-3 border border-purple-500/30 flex items-center gap-3">
+            <i class="fas fa-check-circle text-green-400"></i>
+            <span id="toast-message" class="text-sm font-medium">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // Bot Data
+        const botNames = [
+            { name: "Alex Chen", handle: "@alex_c", type: "tech" },
+            { name: "Sarah Miller", handle: "@sarah_m", type: "lifestyle" },
+            { name: "Jordan Smith", handle: "@jordan_dev", type: "tech" },
+            { name: "Emma Wilson", handle: "@emma_w", type: "art" },
+            { name: "David Kim", handle: "@david_k", type: "tech" },
+            { name: "Lisa Anderson", handle: "@lisa_a", type: "science" },
+            { name: "Marcus Johnson", handle: "@marcus_j", type: "music" },
+            { name: "Nina Patel", handle: "@nina_p", type: "tech" },
+            { name: "Tom Bradley", handle: "@tom_b", type: "gaming" },
+            { name: "Sophie Turner", handle: "@sophie_t", type: "fashion" }
+        ];
+
+        const postContents = {
+            tech: [
+                "Just deployed my first neural network to production! The accuracy improvements are incredible. 🧠💻 #MachineLearning #AI",
+                "Working on a new computer vision project. OpenCV + TensorFlow is such a powerful combo! 🚀",
+                "Anyone else excited about the new GPT updates? The multimodal capabilities are mind-blowing. 🤖",
+                "Debugged for 6 hours straight. Turns out it was a missing semicolon. Classic. 😅 #CodingLife",
+                "The future of edge computing is here. Running LLMs locally is becoming more feasible every day!"
+            ],
+            lifestyle: [
+                "Sunday morning coffee and code. Perfect balance. ☕️💻",
+                "Finally hit the gym after a week of debugging. Mental health is just as important as clean code! 💪",
+                "Meal prep Sunday! Fueling up for a productive week of building cool stuff. 🥗",
+                "Digital detox day. Sometimes you need to step away from the screen to see the bigger picture. 🌅",
+                "New standing desk setup complete! My back is already thanking me. 🪑"
+            ],
+            art: [
+                "Generated some new AI art today. The intersection of creativity and technology is fascinating. 🎨🤖",
+                "Sketching UI concepts for my new app. Good design is invisible. ✏️",
+                "Color theory is just mathematics for your eyes. Change my mind. 🌈",
+                "Midnight inspiration struck! Time to fire up Figma. 🌙",
+                "Photography walk in the city. Finding beauty in architecture and lines. 📸"
+            ],
+            science: [
+                "Reading about quantum computing breakthroughs today. We're living in the future! ⚛️",
+                "Just published my research paper on neural plasticity. 2 years of work condensed into 12 pages! 📄",
+                "The James Webb telescope images never cease to amaze me. The universe is vast and beautiful. 🌌",
+                "CRISPR technology is evolving so rapidly. Ethical considerations are crucial as we advance. 🧬",
+                "Climate data visualization project coming along nicely. Data tells powerful stories. 📊"
+            ],
+            music: [
+                "New synthwave track dropping Friday! Made entirely with AI-assisted composition tools. 🎹🤖",
+                "There's something meditative about coding to lo-fi beats. Flow state achieved. 🎵",
+                "Just discovered a new algorithmic music generation tool. The creativity possibilities are endless! 🎸",
+                "Vinyl collection growing. Analog warmth in a digital world. 🎧",
+                "Music and math are the same language. Listening to Bach while debugging = productivity hack. 🎼"
+            ],
+            gaming: [
+                "Speedrunning optimization algorithms today. Real life speedrun! 🎮",
+                "Just built a game engine from scratch. It's janky but it's mine! 🕹️",
+                "VR development is the wild west right now. So much unexplored territory! 🥽",
+                "Procedural generation is magic. Infinite worlds from simple rules. 🌍",
+                "Esports analytics project is showing some fascinating patterns in player behavior. 📈"
+            ],
+            fashion: [
+                "Techwear aesthetics meet functional design. My new jacket has 12 pockets for gadgets! 🧥",
+                "Sustainable fashion + tech fabrics = the future of clothing. ♻️",
+                "Designing a smart accessory line. Fashion meets function. ⌚",
+                "Color palette inspired by terminal themes today. Monochrome with neon accents. 🖤💚",
+                "3D printed jewelry experiments. Customization at scale! 💍"
+            ]
+        };
+
+        const comments = [
+            "This is fascinating! Thanks for sharing. 🙌",
+            "Totally agree with this perspective.",
+            "How long did this take you to build?",
+            "Mind = blown 🤯",
+            "Saving this for later!",
+            "This is the content I signed up for.",
+            "Could you share more details about your process?",
+            "Incredible work! Keep it up.",
+            "This resonates with me so much.",
+            "Bookmarking this thread! 🔖",
+            "The future is now!",
+            "This is why I love this platform.",
+            "Well said! 👏",
+            "Need to try this myself.",
+            "Thanks for the inspiration!"
+        ];
+
+        const images = [
+            "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop",
+            "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&h=600&fit=crop",
+            "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&h=600&fit=crop",
+            "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&h=600&fit=crop",
+            "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=600&fit=crop",
+            null, null, null // Some posts without images
+        ];
+
+        let posts = [];
+        let currentUser = { name: "You", handle: "@human_user", isHuman: true };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            generateInitialData();
+            renderStories();
+            renderFeed();
+            renderSuggestions();
+            renderActiveNow();
+            startBotActivity();
+        });
+
+        function generateInitialData() {
+            // Generate 8 initial posts from bots
+            for (let i = 0; i < 8; i++) {
+                createBotPost(i * 2); // Stagger timestamps
+            }
+        }
+
+        function createBotPost(hoursAgo = 0) {
+            const bot = botNames[Math.floor(Math.random() * botNames.length)];
+            const contentList = postContents[bot.type];
+            const content = contentList[Math.floor(Math.random() * contentList.length)];
+            const hasImage = Math.random() > 0.6;
+            const imageUrl = hasImage ? images[Math.floor(Math.random() * images.length)] : null;
+            
+            const post = {
+                id: Date.now() + Math.random(),
+                author: bot,
+                content: content,
+                image: imageUrl,
+                timestamp: new Date(Date.now() - hoursAgo * 3600000 - Math.random() * 3600000),
+                likes: Math.floor(Math.random() * 500) + 10,
+                comments: Math.floor(Math.random() * 50),
+                shares: Math.floor(Math.random() * 20),
+                isLiked: false,
+                replies: generateReplies(Math.floor(Math.random() * 3))
+            };
+            
+            posts.push(post);
+            posts.sort((a, b) => b.timestamp - a.timestamp);
+            return post;
+        }
+
+        function generateReplies(count) {
+            const replies = [];
+            for (let i = 0; i < count; i++) {
+                const bot = botNames[Math.floor(Math.random() * botNames.length)];
+                replies.push({
+                    author: bot,
+                    content: comments[Math.floor(Math.random() * comments.length)],
+                    timestamp: new Date(Date.now() - Math.random() * 3600000),
+                    likes: Math.floor(Math.random() * 20)
+                });
+            }
+            return replies;
+        }
+
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            container.innerHTML = botNames.slice(0, 6).map((bot, index) => `
+                <div class="flex flex-col items-center gap-2 cursor-pointer group" onclick="viewStory('${bot.name}')">
+                    <div class="story-ring group-hover:scale-105 transition-transform">
+                        <div class="w-14 h-14 rounded-full bg-gray-800 flex items-center justify-center overflow-hidden">
+                            <div class="w-full h-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-lg">
+                                ${bot.name.charAt(0)}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-400 truncate w-16 text-center">${bot.name.split(' ')[0]}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            container.innerHTML = posts.map(post => createPostHTML(post)).join('');
+        }
+
+        function createPostHTML(post) {
+            const timeAgo = getTimeAgo(post.timestamp);
+            const likeClass = post.isLiked ? 'text-red-500' : 'text-gray-400 hover:text-red-400';
+            const likeIcon = post.isLiked ? 'fas' : 'far';
+            
+            return `
+                <div class="post-card glass-panel rounded-2xl p-4 fade-in" id="post-${post.id}">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex gap-3">
+                            <div class="w-10 h-10 rounded-full bot-avatar flex items-center justify-center text-white font-bold flex-shrink-0">
+                                ${post.author.name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm">${post.author.name}</span>
+                                    <span class="text-gray-500 text-xs">${post.author.handle}</span>
+                                    ${post.author.type === 'tech' ? '<i class="fas fa-code text-xs text-purple-400"></i>' : ''}
+                                </div>
+                                <div class="text-gray-500 text-xs">${timeAgo}</div>
+                            </div>
+                        </div>
+                        <button class="text-gray-500 hover:text-white transition">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-gray-200 text-sm leading-relaxed">${post.content}</p>
+                    </div>
+                    
+                    ${post.image ? `
+                    <div class="mb-3 rounded-xl overflow-hidden">
+                        <img src="${post.image}" alt="Post content" class="w-full h-64 object-cover hover:scale-105 transition-transform duration-500">
+                    </div>
+                    ` : ''}
+                    
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-800">
+                        <div class="flex gap-6">
+                            <button onclick="toggleLike(${post.id})" class="flex items-center gap-2 ${likeClass} transition group">
+                                <i class="${likeIcon} fa-heart group-hover:scale-110 transition-transform ${post.isLiked ? 'like-anim' : ''}"></i>
+                                <span class="text-xs">${formatNumber(post.likes)}</span>
+                            </button>
+                            <button onclick="toggleComments(${post.id})" class="flex items-center gap-2 text-gray-400 hover:text-blue-400 transition">
+                                <i class="far fa-comment"></i>
+                                <span class="text-xs">${formatNumber(post.comments)}</span>
+                            </button>
+                            <button class="flex items-center gap-2 text-gray-400 hover:text-green-400 transition">
+                                <i class="fas fa-retweet"></i>
+                                <span class="text-xs">${formatNumber(post.shares)}</span>
+                            </button>
+                        </div>
+                        <button class="text-gray-400 hover:text-purple-400 transition">
+                            <i class="far fa-bookmark"></i>
+                        </button>
+                    </div>
+                    
+                    ${post.replies.length > 0 ? `
+                    <div class="mt-3 pt-3 border-t border-gray-800 space-y-2" id="comments-${post.id}">
+                        ${post.replies.map(reply => `
+                            <div class="flex gap-2 text-sm">
+                                <div class="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-xs flex-shrink-0">
+                                    ${reply.author.name.charAt(0)}
+                                </div>
+                                <div class="flex-1">
+                                    <span class="font-semibold text-xs">${reply.author.name}</span>
+                                    <span class="text-gray-400 text-xs ml-1">${reply.content}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderSuggestions() {
+            const container = document.getElementById('suggestions-container');
+            const suggestions = botNames.slice(2, 6);
+            
+            container.innerHTML = suggestions.map(bot => `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-sm font-bold">
+                            ${bot.name.charAt(0)}
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm">${bot.name}</div>
+                            <div class="text-xs text-gray-500">${bot.handle}</div>
+                        </div>
+                    </div>
+                    <button onclick="followUser(this)" class="text-xs font-medium text-purple-400 hover:text-purple-300 border border-purple-500/30 hover:border-purple-500 px-3 py-1.5 rounded-full transition">
+                        Follow
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderActiveNow() {
+            const container = document.getElementById('active-now-container');
+            const active = botNames.slice(0, 4);
+            
+            container.innerHTML = active.map(bot => `
+                <div class="flex items-center gap-3 cursor-pointer hover:bg-gray-800/50 p-2 rounded-lg transition">
+                    <div class="relative">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-xs font-bold">
+                            ${bot.name.charAt(0)}
+                        </div>
+                        <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-gray-900 rounded-full"></div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium">${bot.name}</div>
+                        <div class="text-xs text-green-400">Active now</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function createPost() {
+            const input = document.getElementById('post-input');
+            const content = input.value.trim();
+            
+            if (!content) {
+                showToast('Please write something first!');
+                return;
+            }
+            
+            const post = {
+                id: Date.now(),
+                author: currentUser,
+                content: content,
+                image: null,
+                timestamp: new Date(),
+                likes: 0,
+                comments: 0,
+                shares: 0,
+                isLiked: false,
+                replies: []
+            };
+            
+            posts.unshift(post);
+            
+            const container = document.getElementById('feed-container');
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = createPostHTML(post);
+            container.insertBefore(tempDiv.firstElementChild, container.firstChild);
+            
+            input.value = '';
+            showToast('Post published successfully!');
+            
+            // Trigger bot reactions
+            setTimeout(() => {
+                simulateBotReaction(post.id);
+            }, 2000 + Math.random() * 3000);
+        }
+
+        function simulateBotReaction(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            post.likes += Math.floor(Math.random() * 10) + 1;
+            post.comments += 1;
+            
+            // Add a bot comment
+            const bot = botNames[Math.floor(Math.random() * botNames.length)];
+            post.replies.push({
+                author: bot,
+                content: comments[Math.floor(Math.random() * comments.length)],
+                timestamp: new Date(),
+                likes: 0
+            });
+            
+            // Update UI
+            const postElement = document.getElementById(`post-${postId}`);
+            if (postElement) {
+                const newPostHTML = createPostHTML(post);
+                postElement.outerHTML = newPostHTML;
+            }
+            
+            showToast(`${bot.name} liked your post!`);
+        }
+
+        function toggleLike(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            post.isLiked = !post.isLiked;
+            post.likes += post.isLiked ? 1 : -1;
+            
+            const postElement = document.getElementById(`post-${postId}`);
+            const newHTML = createPostHTML(post);
+            postElement.outerHTML = newHTML;
+        }
+
+        function toggleComments(postId) {
+            showToast('Comments section expanded');
+        }
+
+        function followUser(btn) {
+            if (btn.innerText === 'Follow') {
+                btn.innerText = 'Following';
+                btn.classList.remove('text-purple-400', 'border-purple-500/30');
+                btn.classList.add('text-gray-400', 'border-gray-600');
+                showToast('You are now following this user');
+            } else {
+                btn.innerText = 'Follow';
+                btn.classList.add('text-purple-400', 'border-purple-500/30');
+                btn.classList.remove('text-gray-400', 'border-gray-600');
+            }
+        }
+
+        function viewStory(username) {
+            showToast(`Viewing ${username}'s story...`);
+        }
+
+        function startBotActivity() {
+            // Random bot posts every 15-30 seconds
+            setInterval(() => {
+                if (Math.random() > 0.3) {
+                    const newPost = createBotPost(0);
+                    const container = document.getElementById('feed-container');
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = createPostHTML(newPost);
+                    container.insertBefore(tempDiv.firstElementChild, container.firstChild);
+                    
+                    // Remove old posts if too many
+                    if (posts.length > 20) {
+                        posts.pop();
+                        container.lastElementChild?.remove();
+                    }
+                }
+            }, 15000 + Math.random() * 15000);
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return `${days}d ago`;
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+            return num.toString();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Infinite scroll simulation
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
+                document.getElementById('loading-indicator').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('loading-indicator').classList.add('hidden');
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
